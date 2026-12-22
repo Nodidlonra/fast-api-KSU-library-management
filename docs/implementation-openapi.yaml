@@ -1,0 +1,2807 @@
+openapi: 3.1.0
+info:
+  title: Kisii University Library API
+  description: Contract-first FastAPI implementation for the Kisii University Library
+    Management System.
+  version: 1.0.0
+servers:
+- url: http://localhost:3000/v1
+  description: Local development server
+paths:
+  /health:
+    get:
+      tags:
+      - System
+      summary: Check Health
+      operationId: checkHealth
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthOut'
+        '503':
+          description: The service or a required dependency is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Login
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /books:
+    get:
+      tags:
+      - Books
+      summary: List Books
+      operationId: listBooks
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Q
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Categoryid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      - name: sort
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Sort
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookListOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    post:
+      tags:
+      - Books
+      summary: Create Book
+      operationId: createBook
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /books/{bookId}:
+    get:
+      tags:
+      - Books
+      summary: Get Book
+      operationId: getBook
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Bookid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    put:
+      tags:
+      - Books
+      summary: Replace Book
+      operationId: replaceBook
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Bookid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookCreate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    patch:
+      tags:
+      - Books
+      summary: Update Book
+      operationId: updateBook
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Bookid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    delete:
+      tags:
+      - Books
+      summary: Delete Book
+      operationId: deleteBook
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: bookId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Bookid
+      responses:
+        '204':
+          description: Successful Response
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /members:
+    get:
+      tags:
+      - Members
+      summary: List Members
+      operationId: listMembers
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberListOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    post:
+      tags:
+      - Members
+      summary: Register Member
+      operationId: registerMember
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /members/{memberId}:
+    get:
+      tags:
+      - Members
+      summary: Get Member
+      operationId: getMember
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Memberid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    patch:
+      tags:
+      - Members
+      summary: Update Member
+      operationId: updateMember
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Memberid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MemberPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /members/{memberId}/deactivate:
+    post:
+      tags:
+      - Members
+      summary: Deactivate Member
+      operationId: deactivateMember
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Memberid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemberOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /loans:
+    get:
+      tags:
+      - Loans
+      summary: List Loans
+      operationId: listLoans
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: memberId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Memberid
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanListOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    post:
+      tags:
+      - Loans
+      summary: Borrow Book
+      operationId: borrowBook
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoanCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /loans/{loanId}:
+    get:
+      tags:
+      - Loans
+      summary: Get Loan
+      operationId: getLoan
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: loanId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Loanid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /loans/{loanId}/return:
+    post:
+      tags:
+      - Loans
+      summary: Return Loan
+      operationId: returnLoan
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: loanId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Loanid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /loans/{loanId}/renew:
+    post:
+      tags:
+      - Loans
+      summary: Renew Loan
+      operationId: renewLoan
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: loanId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Loanid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /reservations:
+    get:
+      tags:
+      - Reservations
+      summary: List Reservations
+      operationId: listReservations
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationListOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    post:
+      tags:
+      - Reservations
+      summary: Create Reservation
+      operationId: createReservation
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservationCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /reservations/{reservationId}:
+    get:
+      tags:
+      - Reservations
+      summary: Get Reservation
+      operationId: getReservation
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Reservationid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    delete:
+      tags:
+      - Reservations
+      summary: Cancel Reservation
+      operationId: cancelReservation
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: reservationId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Reservationid
+      responses:
+        '204':
+          description: Successful Response
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /fines:
+    get:
+      tags:
+      - Fines
+      summary: List Fines
+      operationId: listFines
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Status
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FineListOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /fines/{fineId}:
+    get:
+      tags:
+      - Fines
+      summary: Get Fine
+      operationId: getFine
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: fineId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Fineid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FineOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /fines/calculate:
+    post:
+      tags:
+      - Fines
+      summary: Calculate Fine
+      operationId: calculateFine
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoanFineCalculate'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FineCalculationOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - bearerAuth: []
+  /fines/{fineId}/pay:
+    post:
+      tags:
+      - Fines
+      summary: Pay Fine
+      operationId: payFine
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: fineId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Fineid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/FinePay'
+              - type: 'null'
+              title: Payload
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FineOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /payments/mpesa/initiate:
+    post:
+      tags:
+      - External
+      summary: Initiate Mpesa
+      operationId: initiateMpesaPayment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MpesaInitiate'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MpesaInitiateOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - bearerAuth: []
+  /categories:
+    get:
+      tags:
+      - Categories
+      summary: List Categories
+      operationId: listCategories
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CategoryOut'
+                type: array
+                title: Response Listcategories
+    post:
+      tags:
+      - Categories
+      summary: Create Category
+      operationId: createCategory
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '409':
+          description: The request conflicts with the current resource state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - bearerAuth: []
+  /categories/{categoryId}:
+    get:
+      tags:
+      - Categories
+      summary: Get Category
+      operationId: getCategory
+      parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Categoryid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /authors:
+    get:
+      tags:
+      - Authors
+      summary: List Authors
+      operationId: listAuthors
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorListOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    post:
+      tags:
+      - Authors
+      summary: Create Author
+      operationId: createAuthor
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /authors/{authorId}:
+    get:
+      tags:
+      - Authors
+      summary: Get Author
+      operationId: getAuthor
+      parameters:
+      - name: authorId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Authorid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /notifications:
+    get:
+      tags:
+      - Notifications
+      summary: List Notifications
+      operationId: listNotifications
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+          title: Page
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 20
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationListOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+    post:
+      tags:
+      - Notifications
+      summary: Send Notification
+      operationId: sendNotification
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /notifications/email:
+    post:
+      tags:
+      - Notifications
+      summary: Send Email Notification
+      operationId: sendEmailNotification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailNotificationCreate'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '503':
+          description: The service or a required dependency is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - bearerAuth: []
+  /notifications/sms:
+    post:
+      tags:
+      - Notifications
+      summary: Send Sms Notification
+      operationId: sendSmsNotification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsNotificationCreate'
+        required: true
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '503':
+          description: The service or a required dependency is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - bearerAuth: []
+  /external/isbn/{isbn}:
+    get:
+      tags:
+      - External
+      summary: Lookup Book By Isbn
+      operationId: lookupBookByIsbn
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: isbn
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Isbn
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookCreate'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '503':
+          description: The service or a required dependency is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /external/students/verify:
+    get:
+      tags:
+      - External
+      summary: Verify Student Enrollment
+      operationId: verifyStudentEnrollment
+      parameters:
+      - name: regNo
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 30
+          title: Regno
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentVerifyResponse'
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '503':
+          description: The service or a required dependency is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /ai/recommendations/{memberId}:
+    get:
+      tags:
+      - AI
+      summary: Get Book Recommendations
+      operationId: getBookRecommendations
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: memberId
+        in: path
+        required: true
+        schema:
+          type: integer
+          title: Memberid
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookOut'
+                title: Response Getbookrecommendations
+        '404':
+          description: The requested resource does not exist
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /ai/search:
+    get:
+      tags:
+      - AI
+      summary: Ai Search
+      operationId: searchBooks
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          title: Q
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookOut'
+                title: Response Searchbooks
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /ai/forecast/demand:
+    get:
+      tags:
+      - AI
+      summary: Forecast Demand
+      operationId: forecastBookDemand
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+          title: Categoryid
+      - name: horizonDays
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 365
+          minimum: 1
+          default: 30
+          title: Horizondays
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DemandForecastOut'
+                title: Response Forecastbookdemand
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '503':
+          description: The service or a required dependency is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+  /ai/categorize:
+    post:
+      tags:
+      - AI
+      summary: Categorize Book
+      operationId: suggestBookCategories
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategorizeRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategorizeResponseOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '503':
+          description: The service or a required dependency is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - bearerAuth: []
+  /ai/chat:
+    post:
+      tags:
+      - AI
+      summary: Chat With Library
+      operationId: chatWithLibraryAssistant
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponseOut'
+        '400':
+          description: The request is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '401':
+          description: Missing or invalid bearer token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '403':
+          description: The caller is not allowed to perform this operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+        '503':
+          description: The service or a required dependency is temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorOut'
+      security:
+      - bearerAuth: []
+components:
+  schemas:
+    AuthorCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 150
+          minLength: 1
+          title: Name
+        bio:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bio
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      title: AuthorCreate
+    AuthorListOut:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/AuthorOut'
+          type: array
+          title: Data
+        meta:
+          $ref: '#/components/schemas/PageMetaOut'
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      - meta
+      title: AuthorListOut
+    AuthorOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        name:
+          type: string
+          title: Name
+        bio:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Bio
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - name
+      title: AuthorOut
+    BookCreate:
+      properties:
+        isbn:
+          anyOf:
+          - type: string
+            maxLength: 20
+          - type: 'null'
+          title: Isbn
+        title:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Title
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        publisher:
+          anyOf:
+          - type: string
+            maxLength: 150
+          - type: 'null'
+          title: Publisher
+        publishedYear:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Publishedyear
+        categoryId:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Categoryid
+        authorIds:
+          items:
+            type: integer
+          type: array
+          title: Authorids
+        totalCopies:
+          type: integer
+          minimum: 0.0
+          title: Totalcopies
+          default: 1
+      additionalProperties: false
+      type: object
+      required:
+      - title
+      title: BookCreate
+    BookListOut:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/BookOut'
+          type: array
+          title: Data
+        meta:
+          $ref: '#/components/schemas/PageMetaOut'
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      - meta
+      title: BookListOut
+    BookOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        isbn:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Isbn
+        title:
+          type: string
+          title: Title
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        publisher:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Publisher
+        publishedYear:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Publishedyear
+        categoryId:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Categoryid
+        authorIds:
+          items:
+            type: integer
+          type: array
+          title: Authorids
+        totalCopies:
+          type: integer
+          title: Totalcopies
+          default: 1
+        availableCopies:
+          type: integer
+          title: Availablecopies
+          default: 0
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - title
+      title: BookOut
+    BookPatch:
+      properties:
+        title:
+          anyOf:
+          - type: string
+            maxLength: 255
+            minLength: 1
+          - type: 'null'
+          title: Title
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        publisher:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Publisher
+        publishedYear:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Publishedyear
+        categoryId:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Categoryid
+        totalCopies:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Totalcopies
+      additionalProperties: false
+      type: object
+      title: BookPatch
+    CategorizeRequest:
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Title
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+        publisher:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Publisher
+        authorNames:
+          items:
+            type: string
+          type: array
+          title: Authornames
+      additionalProperties: false
+      type: object
+      required:
+      - title
+      title: CategorizeRequest
+    CategorizeResponseOut:
+      properties:
+        suggestions:
+          items:
+            $ref: '#/components/schemas/CategorySuggestionOut'
+          type: array
+          title: Suggestions
+      additionalProperties: false
+      type: object
+      required:
+      - suggestions
+      title: CategorizeResponseOut
+    CategoryCreate:
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      title: CategoryCreate
+    CategoryOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        name:
+          type: string
+          title: Name
+        description:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Description
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - name
+      title: CategoryOut
+    CategorySuggestionOut:
+      properties:
+        categoryId:
+          type: integer
+          title: Categoryid
+        name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name
+        confidence:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Confidence
+      additionalProperties: false
+      type: object
+      required:
+      - categoryId
+      - confidence
+      title: CategorySuggestionOut
+    ChatRequest:
+      properties:
+        message:
+          type: string
+          maxLength: 4000
+          minLength: 1
+          title: Message
+        conversationId:
+          anyOf:
+          - type: string
+            maxLength: 100
+          - type: 'null'
+          title: Conversationid
+      additionalProperties: false
+      type: object
+      required:
+      - message
+      title: ChatRequest
+    ChatResponseOut:
+      properties:
+        message:
+          type: string
+          title: Message
+        conversationId:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Conversationid
+        sources:
+          items:
+            type: string
+          type: array
+          title: Sources
+      additionalProperties: false
+      type: object
+      required:
+      - message
+      title: ChatResponseOut
+    DemandForecastOut:
+      properties:
+        bookId:
+          type: integer
+          title: Bookid
+        forecastPeriod:
+          type: string
+          format: date
+          title: Forecastperiod
+        estimatedLoans:
+          type: number
+          title: Estimatedloans
+        confidence:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Confidence
+      additionalProperties: false
+      type: object
+      required:
+      - bookId
+      - forecastPeriod
+      - estimatedLoans
+      - confidence
+      title: DemandForecastOut
+    EmailNotificationCreate:
+      properties:
+        memberId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Memberid
+        subject:
+          type: string
+          maxLength: 200
+          minLength: 1
+          title: Subject
+        message:
+          type: string
+          minLength: 1
+          title: Message
+      additionalProperties: false
+      type: object
+      required:
+      - memberId
+      - subject
+      - message
+      title: EmailNotificationCreate
+    ErrorOut:
+      properties:
+        code:
+          type: string
+          title: Code
+        message:
+          type: string
+          title: Message
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      - message
+      title: ErrorOut
+    FineCalculationOut:
+      properties:
+        loanId:
+          type: integer
+          title: Loanid
+        daysOverdue:
+          type: integer
+          title: Daysoverdue
+        amount:
+          type: number
+          title: Amount
+      additionalProperties: false
+      type: object
+      required:
+      - loanId
+      - daysOverdue
+      - amount
+      title: FineCalculationOut
+    FineListOut:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/FineOut'
+          type: array
+          title: Data
+        meta:
+          $ref: '#/components/schemas/PageMetaOut'
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      - meta
+      title: FineListOut
+    FineOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        loanId:
+          type: integer
+          title: Loanid
+        memberId:
+          type: integer
+          title: Memberid
+        amount:
+          type: number
+          title: Amount
+        reason:
+          type: string
+          enum:
+          - overdue
+          - damage
+          title: Reason
+        status:
+          type: string
+          enum:
+          - unpaid
+          - paid
+          title: Status
+        issuedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Issuedat
+        paidAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Paidat
+        mpesaReceipt:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Mpesareceipt
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - loanId
+      - memberId
+      - amount
+      - reason
+      - status
+      title: FineOut
+    FinePay:
+      properties:
+        mpesaReceipt:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Mpesareceipt
+      additionalProperties: false
+      type: object
+      title: FinePay
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HealthOut:
+      properties:
+        status:
+          type: string
+          title: Status
+        database:
+          type: string
+          title: Database
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      - database
+      title: HealthOut
+    LoanCreate:
+      properties:
+        bookId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Bookid
+        memberId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Memberid
+      additionalProperties: false
+      type: object
+      required:
+      - bookId
+      - memberId
+      title: LoanCreate
+    LoanFineCalculate:
+      properties:
+        loanId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Loanid
+      additionalProperties: false
+      type: object
+      required:
+      - loanId
+      title: LoanFineCalculate
+    LoanListOut:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/LoanOut'
+          type: array
+          title: Data
+        meta:
+          $ref: '#/components/schemas/PageMetaOut'
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      - meta
+      title: LoanListOut
+    LoanOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        bookId:
+          type: integer
+          title: Bookid
+        memberId:
+          type: integer
+          title: Memberid
+        borrowedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Borrowedat
+        dueDate:
+          type: string
+          format: date
+          title: Duedate
+        returnedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Returnedat
+        renewalCount:
+          type: integer
+          title: Renewalcount
+          default: 0
+        status:
+          type: string
+          enum:
+          - active
+          - returned
+          - overdue
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - bookId
+      - memberId
+      - dueDate
+      - status
+      title: LoanOut
+    LoginOut:
+      properties:
+        token:
+          type: string
+          title: Token
+        memberId:
+          type: integer
+          title: Memberid
+        role:
+          type: string
+          enum:
+          - member
+          - librarian
+          title: Role
+      additionalProperties: false
+      type: object
+      required:
+      - token
+      - memberId
+      - role
+      title: LoginOut
+    LoginRequest:
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email
+        password:
+          type: string
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: LoginRequest
+    MemberCreate:
+      properties:
+        regNo:
+          type: string
+          maxLength: 30
+          minLength: 1
+          title: Regno
+        fullName:
+          type: string
+          maxLength: 150
+          minLength: 1
+          title: Fullname
+        email:
+          type: string
+          format: email
+          title: Email
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        memberType:
+          type: string
+          enum:
+          - student
+          - staff
+          title: Membertype
+          default: student
+        password:
+          anyOf:
+          - type: string
+            maxLength: 128
+            minLength: 8
+          - type: 'null'
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - regNo
+      - fullName
+      - email
+      title: MemberCreate
+    MemberListOut:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/MemberOut'
+          type: array
+          title: Data
+        meta:
+          $ref: '#/components/schemas/PageMetaOut'
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      - meta
+      title: MemberListOut
+    MemberOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        regNo:
+          type: string
+          title: Regno
+        fullName:
+          type: string
+          title: Fullname
+        email:
+          type: string
+          format: email
+          title: Email
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+        memberType:
+          anyOf:
+          - type: string
+            enum:
+            - student
+            - staff
+          - type: 'null'
+          title: Membertype
+        isActive:
+          type: boolean
+          title: Isactive
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - regNo
+      - fullName
+      - email
+      - isActive
+      title: MemberOut
+    MemberPatch:
+      properties:
+        fullName:
+          anyOf:
+          - type: string
+            maxLength: 150
+            minLength: 1
+          - type: 'null'
+          title: Fullname
+        email:
+          anyOf:
+          - type: string
+            format: email
+          - type: 'null'
+          title: Email
+        phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Phone
+      additionalProperties: false
+      type: object
+      title: MemberPatch
+    MpesaInitiate:
+      properties:
+        fineId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Fineid
+        phone:
+          type: string
+          maxLength: 15
+          minLength: 10
+          title: Phone
+      additionalProperties: false
+      type: object
+      required:
+      - fineId
+      - phone
+      title: MpesaInitiate
+    MpesaInitiateOut:
+      properties:
+        checkoutRequestId:
+          type: string
+          title: Checkoutrequestid
+      additionalProperties: false
+      type: object
+      required:
+      - checkoutRequestId
+      title: MpesaInitiateOut
+    NotificationCreate:
+      properties:
+        memberId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Memberid
+        channel:
+          type: string
+          enum:
+          - email
+          - sms
+          title: Channel
+        subject:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Subject
+        message:
+          type: string
+          minLength: 1
+          title: Message
+      additionalProperties: false
+      type: object
+      required:
+      - memberId
+      - channel
+      - message
+      title: NotificationCreate
+    NotificationListOut:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/NotificationOut'
+          type: array
+          title: Data
+        meta:
+          $ref: '#/components/schemas/PageMetaOut'
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      - meta
+      title: NotificationListOut
+    NotificationOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        memberId:
+          type: integer
+          title: Memberid
+        channel:
+          type: string
+          enum:
+          - email
+          - sms
+          title: Channel
+        subject:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Subject
+        message:
+          type: string
+          title: Message
+        status:
+          type: string
+          enum:
+          - pending
+          - sent
+          - failed
+          title: Status
+        sentAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Sentat
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - memberId
+      - channel
+      - message
+      - status
+      title: NotificationOut
+    PageMetaOut:
+      properties:
+        page:
+          type: integer
+          title: Page
+        limit:
+          type: integer
+          title: Limit
+        total:
+          type: integer
+          title: Total
+      additionalProperties: false
+      type: object
+      required:
+      - page
+      - limit
+      - total
+      title: PageMetaOut
+    ReservationCreate:
+      properties:
+        bookId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Bookid
+        memberId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Memberid
+      additionalProperties: false
+      type: object
+      required:
+      - bookId
+      - memberId
+      title: ReservationCreate
+    ReservationListOut:
+      properties:
+        data:
+          items:
+            $ref: '#/components/schemas/ReservationOut'
+          type: array
+          title: Data
+        meta:
+          $ref: '#/components/schemas/PageMetaOut'
+      additionalProperties: false
+      type: object
+      required:
+      - data
+      - meta
+      title: ReservationListOut
+    ReservationOut:
+      properties:
+        id:
+          type: integer
+          title: Id
+        bookId:
+          type: integer
+          title: Bookid
+        memberId:
+          type: integer
+          title: Memberid
+        reservedAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Reservedat
+        expiresAt:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Expiresat
+        status:
+          type: string
+          enum:
+          - waiting
+          - ready
+          - fulfilled
+          - cancelled
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - id
+      - bookId
+      - memberId
+      - status
+      title: ReservationOut
+    SmsNotificationCreate:
+      properties:
+        memberId:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Memberid
+        message:
+          type: string
+          minLength: 1
+          title: Message
+      additionalProperties: false
+      type: object
+      required:
+      - memberId
+      - message
+      title: SmsNotificationCreate
+    StudentVerifyResponse:
+      properties:
+        regNo:
+          type: string
+          title: Regno
+        enrolled:
+          type: boolean
+          title: Enrolled
+      additionalProperties: false
+      type: object
+      required:
+      - regNo
+      - enrolled
+      title: StudentVerifyResponse
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
